@@ -420,18 +420,34 @@ function matchCardsBySap(sap, cards) {
       try { API_ID = localStorage.getItem(LS_API); } catch (e) { API_ID = null; }
     }
   }
+  /*
+   * Gọi web app bằng thẻ <script> (JSONP) thay vì fetch: Safari trên iPhone chặn fetch tới web app
+   * vì Google chuyển tiếp sang script.googleusercontent.com ("Load failed"); thẻ script thì không bị chặn.
+   * Lưu/sửa vẫn an toàn khi gọi lại vì server chống trùng bằng reqId.
+   */
+  var jsonpSeq = 0;
   function apiFetch(fn, args) {
     if (!API_ID) return Promise.reject(new Error('Link chưa có mã kết nối. Mở lại đúng link quản lý đã gửi.'));
-    var url = window.KK_API_BASE || ('https://script.google.com/macros/s/' + API_ID + '/exec');
-    return fetch(url, {
-      method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: fn, args: args })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('NetworkError: HTTP ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      if (!j || !j.ok) throw new Error((j && j.error) || 'Có lỗi ở máy chủ.');
-      return j.result;
+    var base = window.KK_API_BASE || ('https://script.google.com/macros/s/' + API_ID + '/exec');
+    return new Promise(function (resolve, reject) {
+      var cb = '__kk' + Date.now().toString(36) + (++jsonpSeq);
+      var s = document.createElement('script');
+      var timer;
+      function done() {
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cb] = function (j) {
+        done();
+        if (!j || !j.ok) reject(new Error((j && j.error) || 'Có lỗi ở máy chủ.'));
+        else resolve(j.result);
+      };
+      s.onerror = function () { done(); reject(new Error('NetworkError: không gọi được máy chủ')); };
+      timer = setTimeout(function () { done(); reject(new Error('NetworkError: máy chủ không trả lời')); }, 60000);
+      s.src = base + '?fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args)) +
+        '&cb=' + cb;
+      document.head.appendChild(s);
     });
   }
   function call(fn) {
