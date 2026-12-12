@@ -400,13 +400,25 @@ function matchCardsBySap(sap, cards) {
    */
   var LS_API = 'kk.api.v1';
   var API_ID = null;
+  /** Lấy mã deploy từ link (…?api=<mã> hoặc …#api=<mã>), link web app (/macros/s/<mã>/exec), hoặc chính mã. */
+  function parseApiId(text) {
+    var s = String(text || '').trim();
+    var m = s.match(/[?#&]api=([A-Za-z0-9_-]{20,120})/) || s.match(/\/macros\/s\/([A-Za-z0-9_-]{20,120})/) ||
+      s.match(/^([A-Za-z0-9_-]{20,120})$/);
+    return m ? m[1] : null;
+  }
+  function setApiId(id) {
+    API_ID = id;
+    try { localStorage.setItem(LS_API, id); } catch (e) {}
+  }
   if (window.KK_STATIC) {
-    var hm = (location.hash || '').match(/api=([A-Za-z0-9_-]{20,120})/);
-    if (hm) {
-      try { localStorage.setItem(LS_API, hm[1]); } catch (e) {}
-      history.replaceState(null, '', location.pathname + location.search);
+    var fromUrl = parseApiId(location.search) || parseApiId(location.hash);
+    if (fromUrl) {
+      setApiId(fromUrl);
+      history.replaceState(null, '', location.pathname); // bỏ mã khỏi thanh địa chỉ
+    } else {
+      try { API_ID = localStorage.getItem(LS_API); } catch (e) { API_ID = null; }
     }
-    try { API_ID = hm ? hm[1] : localStorage.getItem(LS_API); } catch (e) { API_ID = hm ? hm[1] : null; }
   }
   function apiFetch(fn, args) {
     if (!API_ID) return Promise.reject(new Error('Link chưa có mã kết nối. Mở lại đúng link quản lý đã gửi.'));
@@ -1238,10 +1250,24 @@ function matchCardsBySap(sap, cards) {
     }
     S.kho = load(LS_KHO);
     if (window.KK_STATIC && !API_ID) {
+      // Link bị cắt mất mã (ứng dụng chat, copy thiếu) hoặc mở ở trình duyệt khác: cho dán link / mã ngay tại đây.
       show('s1');
-      $('s1').insertBefore(el('div', { cls: 'msg err', role: 'alert',
-        text: 'Link chưa có mã kết nối nên chưa dùng được. Mở lại đúng link người quản lý đã gửi.' }), $('s1').firstChild);
-      $('btnGo').disabled = true;
+      $('s1').hidden = true;
+      var inp = el('input', { id: 'apiIn', autocomplete: 'off', placeholder: 'Dán link hoặc mã kết nối' });
+      var err = el('div', { cls: 'hint err' });
+      var box = el('section', { id: 'sApi' }, [
+        el('h1', { text: 'Kiểm kê cuối năm' }),
+        el('div', { cls: 'msg info', role: 'alert', style: 'margin:0 0 16px',
+          text: 'Máy này chưa có mã kết nối. Dán nguyên link người quản lý đã gửi (hoặc mã kết nối) vào ô dưới.' }),
+        el('div', { cls: 'field' }, [el('label', { 'for': 'apiIn', text: 'Link hoặc mã kết nối' }), inp, err]),
+        el('button', { cls: 'btn btn-primary btn-block', type: 'button', text: 'Kết nối', onclick: function () {
+          var id = parseApiId(inp.value);
+          if (!id) { err.textContent = 'Không thấy mã kết nối trong nội dung vừa dán.'; return; }
+          setApiId(id);
+          location.reload();
+        } })
+      ]);
+      $('s1').parentNode.insertBefore(box, $('s1'));
       return;
     }
     if (!S.bo) { show('s1'); return; }
