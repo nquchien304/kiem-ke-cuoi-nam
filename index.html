@@ -177,7 +177,6 @@
       <label for="cardInput">Thẻ kho</label>
       <div class="row">
         <input class="grow kpf" id="cardInput" inputmode="none" autocomplete="off" enterkeyhint="next" placeholder="Số thẻ">
-        <button class="btn btn-sm" id="kbToggle" type="button" title="Đổi bàn phím số / chữ">ABC</button>
         <button class="btn btn-sm btn-scan" id="btnScan" type="button" hidden aria-label="Quét mã QR pallet">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
           QR
@@ -381,7 +380,7 @@ function matchCardsBySap(sap, cards) {
   var $ = function (id) { return document.getElementById(id); };
   var LS_BO = 'kk.bo.v1', LS_KHO = 'kk.kho.v1';
   var S = { bo: null, kho: null, cards: [], byNo: {}, khos: [], ov: {}, recent: [], sel: null, req: null, busy: false,
-    loaded: false, kbText: false, hist: { items: [], offset: 0 } };
+    loaded: false, hist: { items: [], offset: 0 } };
 
   /* ---------- tiện ích ---------- */
   function el(tag, attrs, kids) {
@@ -728,16 +727,6 @@ function matchCardsBySap(sap, cards) {
     var r = search(this.value);
     if (r.length) selectCard(r[0], true);
   });
-  /* Nút ABC: tạm dùng bàn phím chữ của điện thoại để tìm thẻ theo tên / mã SAP; bấm lại (123) để về bàn phím số. */
-  $('kbToggle').addEventListener('click', function () {
-    S.kbText = !S.kbText;
-    $('cardInput').setAttribute('inputmode', S.kbText ? 'text' : 'none');
-    this.textContent = S.kbText ? '123' : 'ABC';
-    $('cardInput').blur();
-    S.kf = 'cardInput';
-    updateKp();
-    setTimeout(function () { $('cardInput').focus(); }, 30);
-  });
 
   function qcValue() { return parseNonNegInt($('qcInput').value, true); }
   $('qcInput').addEventListener('input', function () {
@@ -773,7 +762,7 @@ function matchCardsBySap(sap, cards) {
   var KPF = ['cardInput', 'qcInput', 'boxInput', 'leInput'];
   S.kf = 'cardInput';
   function updateKp() {
-    var vis = !$('s3').hidden && !(S.kbText && S.kf === 'cardInput');
+    var vis = !$('s3').hidden;
     $('kp').hidden = !vis;
     document.body.classList.toggle('has-kp', vis);
     KPF.forEach(function (id) { $(id).classList.toggle('kp-on', vis && id === S.kf); });
@@ -868,7 +857,7 @@ function matchCardsBySap(sap, cards) {
 
   function setBusy(on) {
     S.busy = on;
-    ['cardInput', 'qcInput', 'boxInput', 'leInput', 'kbToggle', 'btnSave', 'qcSave', 'btnKho', 'btnUser'].forEach(function (id) {
+    ['cardInput', 'qcInput', 'boxInput', 'leInput', 'btnSave', 'qcSave', 'btnKho', 'btnUser'].forEach(function (id) {
       $(id).disabled = on;
     });
     $('btnSave').textContent = on ? 'Đang lưu…' : 'Lưu';
