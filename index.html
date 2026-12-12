@@ -63,6 +63,9 @@
   .list button.item { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px 12px;
     font-size: 16px; line-height: 22px; color: var(--foreground); }
   .list button.item:active, .list button.item.on { background: var(--selected); }
+  .list button.item.on { font-weight: 600; }
+  .list button.item.dim { color: var(--muted-foreground); }
+  #khoCount { margin-top: 12px; }
   .item b { font-variant-numeric: tabular-nums; }
   .item small { display: block; color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
   .info { background: var(--selected); border-radius: var(--radius-md); padding: 8px 12px; margin-top: 8px; font-size: 15px; line-height: 22px; }
@@ -154,6 +157,7 @@
     <div class="field">
       <label for="khoInput">Kho đang kiểm</label>
       <input id="khoInput" maxlength="50" autocomplete="off" placeholder="Gõ để lọc, hoặc chọn bên dưới">
+      <div class="hint" id="khoCount"></div>
       <ul class="list" id="khoList"></ul>
       <button class="btn" id="khoAdd" type="button" hidden style="margin-top:8px;width:100%"></button>
     </div>
@@ -581,10 +585,16 @@ function matchCardsBySap(sap, cards) {
     var exact = findKho(q);
     var list = $('khoList');
     clear(list);
-    S.khos.filter(function (k) { return !f || foldText(k).indexOf(f) >= 0; }).slice(0, 30).forEach(function (k) {
-      list.appendChild(el('li', null, [el('button', { cls: 'item' + (exact === k ? ' on' : ''), type: 'button', text: k,
-        onclick: function () { $('khoInput').value = k; renderKhos(); } })]));
+    // Luôn hiện đủ mọi kho để khỏi quên kho nào; đang gõ thì kho khớp lên đầu, kho đang chọn tô sáng.
+    var hit = [], rest = [];
+    S.khos.forEach(function (k) { (f && !exact && foldText(k).indexOf(f) >= 0 ? hit : rest).push(k); });
+    hit.concat(rest).forEach(function (k, i) {
+      var dim = f && !exact && i >= hit.length;
+      list.appendChild(el('li', null, [el('button', { cls: 'item' + (exact === k ? ' on' : '') + (dim ? ' dim' : ''),
+        type: 'button', text: k, onclick: function () { $('khoInput').value = k; renderKhos(); } })]));
     });
+    $('khoCount').textContent = S.khos.length ? 'Các kho đã có (' + S.khos.length + ')' +
+      (f && !exact ? ' · ' + hit.length + ' kho khớp "' + normText(q) + '" ở đầu' : '') : '';
     var add = $('khoAdd');
     add.hidden = !normText(q) || !!exact;
     add.textContent = '+ Thêm kho "' + normText(q) + '"';
