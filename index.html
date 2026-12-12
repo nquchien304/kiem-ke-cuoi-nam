@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiểm kê cuối năm</title>
+<meta name="robots" content="noindex">
+<script>window.KK_STATIC = true;</script>
+<style>
+  :root {
+    --background: #f7f8fa; --surface: #ffffff; --foreground: #20242b; --muted-foreground: #667085;
+    --primary: #287d68; --primary-hover: #22695a; --primary-active: #1c5649; --primary-foreground: #ffffff;
+    --selected: #e8f3f0; --hover: #f2f4f7; --border: #e5e7eb; --border-strong: #858d9c; --ring: #287d68;
+    --disabled: #f2f4f7; --disabled-foreground: #98a2b3;
+    --success: #1f7a4d; --success-subtle: #e7f5ee; --warning: #8a5300; --warning-subtle: #fff4e0;
+    --danger: #b42318; --danger-subtle: #fef0ee; --info: #1f5fad; --info-subtle: #eaf2fc;
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+    --shadow-overlay: 0 4px 12px rgb(16 24 40 / 0.08);
+    /* Điện thoại, một tay: ô nhập và nút cao hơn chuẩn desktop (36px). */
+    --control-h: 48px;
+  }
+  *, ::before, ::after { box-sizing: border-box; border-color: var(--border); }
+  html { font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font-size: 16px; line-height: 24px;
+    -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  main { max-width: 512px; margin: 0 auto; padding: 12px 16px 32px; }
+  h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 8px 0 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+  .field { margin-bottom: 16px; }
+  label, .label { display: block; font-size: 14px; line-height: 20px; font-weight: 500; margin-bottom: 6px; }
+  input, select { width: 100%; height: var(--control-h); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 0 12px; font: inherit; font-size: 18px; color: var(--foreground); background: var(--surface); }
+  input:disabled, select:disabled { background: var(--disabled); color: var(--disabled-foreground); }
+  input.bad { border-color: var(--danger); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > .grow { flex: 1; min-width: 0; }
+  button { font: inherit; cursor: pointer; }
+  .btn { height: var(--control-h); padding: 0 16px; border-radius: var(--radius-md); border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--foreground); font-size: 16px; font-weight: 500; white-space: nowrap; }
+  .btn:active { background: var(--hover); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+  .btn-primary:active { background: var(--primary-active); }
+  .btn-danger { color: var(--danger); border-color: var(--danger); }
+  .btn:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--disabled-foreground); cursor: default; }
+  .btn-block { width: 100%; height: 56px; font-size: 18px; }
+  .btn-sm { height: 36px; padding: 0 12px; font-size: 14px; }
+  .link { background: none; border: 0; padding: 8px 4px; color: var(--primary); font-size: 14px; font-weight: 500; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; margin-bottom: 8px;
+    border-bottom: 1px solid var(--border); }
+  .who { font-size: 14px; line-height: 20px; font-weight: 600; }
+  .kho-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .kho-name { font-size: 20px; line-height: 28px; font-weight: 600; }
+  .muted { color: var(--muted-foreground); font-size: 14px; line-height: 20px; }
+  .hint { font-size: 14px; line-height: 20px; margin-top: 4px; min-height: 20px; color: var(--muted-foreground); }
+  .hint.err { color: var(--danger); }
+  .list { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface); overflow: hidden; }
+  .list:empty { display: none; }
+  .list li + li { border-top: 1px solid var(--border); }
+  .list button.item { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 10px 12px;
+    font-size: 16px; line-height: 22px; color: var(--foreground); }
+  .list button.item:active, .list button.item.on { background: var(--selected); }
+  .item b { font-variant-numeric: tabular-nums; }
+  .item small { display: block; color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
+  .info { background: var(--selected); border-radius: var(--radius-md); padding: 8px 12px; margin-top: 8px; font-size: 15px; line-height: 22px; }
+  .calc { font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0 16px; min-height: 28px; }
+  /* Bàn phím số riêng của màn nhập (thay bàn phím điện thoại cho các ô số) */
+  .kp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--hover);
+    border-top: 1px solid var(--border); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .kp-grid { max-width: 512px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kp button { height: 52px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+    font-size: 24px; font-weight: 500; color: var(--foreground); touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .kp button:active { background: var(--selected); }
+  .kp button.op { color: var(--primary); font-size: 28px; }
+  .kp button:disabled { background: var(--disabled); color: var(--disabled-foreground); }
+  .kp button.next { grid-column: span 2; background: var(--primary); border-color: var(--primary);
+    color: var(--primary-foreground); font-size: 18px; }
+  .kp button.next:active { background: var(--primary-active); }
+  .kp button.next:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--disabled-foreground); }
+  body.has-kp main { padding-bottom: 260px; }
+  input.kp-on { border-color: var(--primary); box-shadow: 0 0 0 2px var(--selected); }
+  #s3 .field { margin-bottom: 12px; }
+  .btn-scan { display: inline-flex; align-items: center; gap: 4px; border-color: var(--primary); color: var(--primary); }
+  #qrNote .msg { margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 400; }
+  .msg.warn { background: var(--warning-subtle); color: var(--warning); }
+  /* Màn quét QR */
+  .scanner { position: fixed; inset: 0; z-index: 20; background: #000; }
+  .scanner video { width: 100%; height: 100%; object-fit: cover; }
+  .scan-frame { position: absolute; left: 50%; top: 45%; width: 70vmin; height: 70vmin; transform: translate(-50%, -50%);
+    border: 3px solid var(--primary-foreground); border-radius: var(--radius-lg); box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.45); }
+  .scan-top { position: absolute; left: 0; right: 0; top: 0; padding: 20px 16px; text-align: center;
+    color: var(--primary-foreground); font-size: 16px; font-weight: 500; }
+  .scan-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; justify-content: center;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .scan-bottom .btn { min-width: 120px; height: 52px; }
+  #qcHint:empty { min-height: 0; margin: 0; }
+  .msg { border-radius: var(--radius-md); padding: 10px 12px; margin-top: 12px; font-size: 16px; font-weight: 500; }
+  .msg.ok { background: var(--success-subtle); color: var(--success); }
+  .msg.err { background: var(--danger-subtle); color: var(--danger); }
+  .msg.info { background: var(--info-subtle); color: var(--info); }
+  .section-title { font-size: 16px; font-weight: 600; margin: 24px 0 8px; }
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entries li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .entries .grow { flex: 1; min-width: 0; }
+  .entries .t1 { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .entries .t2 { color: var(--muted-foreground); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 8px; margin-top: 20px; }
+  .actions .btn { flex: 1; }
+  .actions.col { flex-direction: column; }
+  .actions.col .btn { flex: none; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .loading { text-align: center; padding: 24px; color: var(--muted-foreground); }
+  /* Hộp thoại */
+  .overlay { position: fixed; inset: 0; background: rgb(16 24 40 / 0.45); display: flex; align-items: flex-end;
+    justify-content: center; z-index: 10; }
+  .dialog { background: var(--surface); width: 100%; max-width: 512px; max-height: 92vh; overflow: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 20px 16px 24px; box-shadow: var(--shadow-overlay); }
+  @media (min-width: 560px) { .overlay { align-items: center; } .dialog { border-radius: var(--radius-lg); } }
+  .dialog h2 { font-size: 18px; line-height: 26px; font-weight: 600; margin: 0 0 12px; }
+  .dialog p { margin: 0 0 12px; white-space: pre-line; }
+  .dialog .actions { margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar" id="bar" hidden>
+    <div class="who" id="who"></div>
+    <button class="link" id="btnUser" type="button">Đổi người nhập</button>
+  </div>
+
+  <!-- Màn 1: chọn nhóm, vai trò, nhập tên -->
+  <section id="s1" hidden>
+    <h1>Kiểm kê cuối năm</h1>
+    <div class="field">
+      <label for="nhom">Nhóm</label>
+      <select id="nhom"><option value="">Chọn nhóm</option><option value="1">Nhóm 1</option><option value="2">Nhóm 2</option><option value="3">Nhóm 3</option></select>
+    </div>
+    <div class="field">
+      <label for="role">Vai trò</label>
+      <select id="role"><option value="">Chọn vai trò</option><option>Kế toán</option><option>Bảo vệ</option></select>
+    </div>
+    <div class="field">
+      <label for="user">Họ và tên</label>
+      <input id="user" autocomplete="name" maxlength="50" placeholder="Nguyễn Văn A">
+    </div>
+    <button class="btn btn-primary btn-block" id="btnGo" type="button" disabled>Tiếp tục</button>
+  </section>
+
+  <!-- Màn 2: chọn kho -->
+  <section id="s2" hidden>
+    <div class="field">
+      <label for="khoInput">Kho đang kiểm</label>
+      <input id="khoInput" maxlength="50" autocomplete="off" placeholder="Gõ để lọc, hoặc chọn bên dưới">
+      <ul class="list" id="khoList"></ul>
+      <button class="btn" id="khoAdd" type="button" hidden style="margin-top:8px;width:100%"></button>
+    </div>
+    <button class="btn btn-primary btn-block" id="khoStart" type="button" disabled>Bắt đầu</button>
+    <div id="s2msg"></div>
+  </section>
+
+  <!-- Màn 3: nhập số -->
+  <section id="s3" hidden>
+    <div class="kho-line">
+      <div class="kho-name" id="khoName"></div>
+      <button class="link" id="btnKho" type="button">Đổi kho</button>
+    </div>
+    <div id="loadMsg" class="msg info" hidden>Đang tải danh mục thẻ…</div>
+
+    <div class="field">
+      <label for="cardInput">Thẻ kho</label>
+      <div class="row">
+        <input class="grow kpf" id="cardInput" inputmode="none" autocomplete="off" enterkeyhint="next" placeholder="Số thẻ">
+        <button class="btn btn-sm" id="kbToggle" type="button" title="Đổi bàn phím số / chữ">ABC</button>
+        <button class="btn btn-sm btn-scan" id="btnScan" type="button" hidden aria-label="Quét mã QR pallet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+          QR
+        </button>
+      </div>
+      <ul class="list" id="cardList"></ul>
+      <button class="btn" id="btnAddCard" type="button" hidden style="margin-top:8px;width:100%">+ Thêm nhanh thẻ kho</button>
+      <div class="info" id="cardInfo" hidden></div>
+      <div id="qrNote"></div>
+    </div>
+
+    <div class="field">
+      <label for="qcInput">Quy cách</label>
+      <div class="row">
+        <input class="grow kpf" id="qcInput" inputmode="none" autocomplete="off" placeholder="chưa có">
+        <span class="muted" id="qcUnit" style="min-width:96px">/thùng</span>
+        <button class="btn btn-sm" id="qcSave" type="button" hidden>Lưu quy cách</button>
+      </div>
+      <div class="hint" id="qcHint"></div>
+    </div>
+
+    <div class="row field" style="align-items:flex-start">
+      <div style="flex:3;min-width:0">
+        <label for="boxInput">Số thùng</label>
+        <input class="kpf" id="boxInput" inputmode="none" autocomplete="off" enterkeyhint="next" maxlength="100" placeholder="vd 5*4+3">
+        <div class="hint" id="boxHint"></div>
+      </div>
+      <div style="flex:2;min-width:0">
+        <label for="leInput">Số lẻ</label>
+        <input class="kpf" id="leInput" inputmode="none" autocomplete="off" enterkeyhint="done" placeholder="0">
+        <div class="hint" id="leHint"></div>
+      </div>
+    </div>
+
+    <div class="calc" id="calc" aria-live="polite"></div>
+    <button class="btn btn-primary btn-block" id="btnSave" type="button">Lưu</button>
+    <div id="saveMsg" role="status"></div>
+
+    <div class="section-title" id="recentTitle">Vừa nhập</div>
+    <ul class="entries" id="recentList"></ul>
+    <div class="actions">
+      <button class="btn" id="btnHist" type="button">Lịch sử</button>
+      <button class="btn" id="btnExport" type="button">Xuất biên bản</button>
+    </div>
+  </section>
+
+  <!-- Lịch sử -->
+  <section id="sH" hidden>
+    <div class="kho-line">
+      <div class="kho-name">Lịch sử nhập</div>
+      <button class="link" id="btnBack" type="button">← Quay lại nhập</button>
+    </div>
+    <div class="row field">
+      <select class="grow" id="hKho" aria-label="Lọc theo kho"></select>
+      <input id="hSo" inputmode="numeric" placeholder="Số thẻ" style="width:110px" aria-label="Lọc theo số thẻ">
+    </div>
+    <div class="muted" id="hCount"></div>
+    <ul class="entries" id="hList"></ul>
+    <button class="btn" id="hMore" type="button" hidden style="width:100%;margin-top:12px">Xem thêm</button>
+  </section>
+</main>
+<div class="kp" id="kp" hidden aria-label="Bàn phím số">
+  <div class="kp-grid">
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="op" data-k="*" aria-label="Nhân">×</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="op" data-k="+" aria-label="Cộng">+</button>
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="op" data-k="-" aria-label="Trừ">−</button>
+    <button type="button" data-k="back" aria-label="Xóa lùi (giữ để xóa hết)">⌫</button><button type="button" data-k="0">0</button><button type="button" class="next" data-k="next" id="kpNext">Tiếp →</button>
+  </div>
+</div>
+<div class="scanner" id="scanner" hidden role="dialog" aria-modal="true" aria-label="Quét mã QR">
+  <video id="scanVideo" playsinline muted></video>
+  <div class="scan-frame" aria-hidden="true"></div>
+  <div class="scan-top" id="scanMsg">Đưa mã QR pallet vào khung</div>
+  <div class="scan-bottom">
+    <button class="btn" id="scanTorch" type="button" hidden>Bật đèn</button>
+    <button class="btn" id="scanClose" type="button">Đóng</button>
+  </div>
+</div>
+<div id="modalRoot"></div>
+
+<script>var KK_ROLES=["Kế toán","Bảo vệ"];var KK_MAX_BOXES=1000000;var KK_MAX_EXPR_LEN=100;var KK_MAX_INT=1000000000;
+function normText(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).normalize('NFC').replace(/\s+/g, ' ').trim();
+}
+function foldText(s) {
+  return normText(s)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+function khoKey(s) {
+  return normText(s).toLowerCase();
+}
+function boKey(nhom, role) {
+  return String(nhom) + '|' + normText(role);
+}
+function parseBoxExpr(raw) {
+  var s = raw === null || raw === undefined ? '' : String(raw);
+  if (s.length > KK_MAX_EXPR_LEN) return { ok: false, error: 'Biểu thức quá dài (tối đa ' + KK_MAX_EXPR_LEN + ' ký tự)' };
+  var t = s.replace(/\s+/g, '');
+  if (t === '') return { ok: true, value: 0 };
+  if (!/^[0-9+\-*]+$/.test(t)) return { ok: false, error: 'Chỉ được gõ chữ số và dấu + - *' };
+  var tokens = t.match(/\d+|[+\-*]/g);
+  // Xen kẽ: số, dấu, số, dấu, ..., số
+  if (tokens.length % 2 === 0) return { ok: false, error: 'Biểu thức chưa đúng' };
+  for (var i = 0; i < tokens.length; i++) {
+    var isNum = /^\d+$/.test(tokens[i]);
+    if ((i % 2 === 0) !== isNum) return { ok: false, error: 'Biểu thức chưa đúng' };
+  }
+  var total = 0;
+  var sign = 1;
+  var prod = Number(tokens[0]);
+  for (var j = 1; j < tokens.length; j += 2) {
+    var op = tokens[j];
+    var n = Number(tokens[j + 1]);
+    if (op === '*') {
+      prod = prod * n;
+    } else {
+      total += sign * prod;
+      sign = op === '+' ? 1 : -1;
+      prod = n;
+    }
+    if (prod > KK_MAX_INT || Math.abs(total) > KK_MAX_INT) return { ok: false, error: 'Số quá lớn' };
+  }
+  total += sign * prod;
+  if (!isFinite(total)) return { ok: false, error: 'Số quá lớn' };
+  if (total < 0) return { ok: false, error: 'Kết quả âm' };
+  if (total > KK_MAX_BOXES) return { ok: false, error: 'Số thùng quá lớn (tối đa 1.000.000)' };
+  return { ok: true, value: total };
+}
+function parseNonNegInt(raw, allowBlank) {
+  if (raw === null || raw === undefined || (typeof raw === 'string' && raw.trim() === '')) {
+    return allowBlank === false ? { ok: false, error: 'Chưa nhập số' } : { ok: true, value: 0 };
+  }
+  if (typeof raw === 'number') {
+    if (!isFinite(raw) || Math.floor(raw) !== raw || raw < 0) return { ok: false, error: 'Phải là số nguyên ≥ 0' };
+    if (raw > KK_MAX_INT) return { ok: false, error: 'Số quá lớn' };
+    return { ok: true, value: raw };
+  }
+  var s = String(raw).trim();
+  if (!/^\d+$/.test(s)) return { ok: false, error: 'Phải là số nguyên ≥ 0' };
+  var v = Number(s);
+  if (v > KK_MAX_INT) return { ok: false, error: 'Số quá lớn' };
+  return { ok: true, value: v };
+}
+function parsePosInt(raw) {
+  var r = parseNonNegInt(raw, false);
+  return r.ok && r.value > 0 ? r.value : null;
+}
+function entryQty(boxes, qc, le) {
+  return (boxes || 0) * (qc || 0) + (le || 0);
+}
+function similarKhoNames(name, names, limit) {
+  var f = foldText(name);
+  if (!f) return [];
+  var scored = [];
+  names.forEach(function (n) {
+    var g = foldText(n);
+    var score = null;
+    if (g === f) score = 0;
+    else if (g.indexOf(f) >= 0 || f.indexOf(g) >= 0) score = 1;
+    else {
+      var d = editDistance_(f, g);
+      if (d <= Math.max(2, Math.floor(f.length / 4))) score = 1 + d;
+    }
+    if (score !== null) scored.push({ n: n, s: score });
+  });
+  scored.sort(function (a, b) { return a.s - b.s || (a.n < b.n ? -1 : 1); });
+  return scored.slice(0, limit || 3).map(function (x) { return x.n; });
+}
+function editDistance_(a, b) {
+  var prev = [], cur = [], i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur = [i];
+    for (j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function sapDigits(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/\D/g, '').replace(/^0+/, '');
+}
+function matchCardsBySap(sap, cards) {
+  var s = normText(sap).toUpperCase();
+  if (!s) return [];
+  var exact = cards.filter(function (c) { return c.sap && normText(c.sap).toUpperCase() === s; });
+  if (exact.length) return exact;
+  var d = sapDigits(s);
+  if (!d) return [];
+  return cards.filter(function (c) { return c.sap && sapDigits(c.sap) === d; });
+}</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var LS_BO = 'kk.bo.v1', LS_KHO = 'kk.kho.v1';
+  var S = { bo: null, kho: null, cards: [], byNo: {}, khos: [], ov: {}, recent: [], sel: null, req: null, busy: false,
+    loaded: false, kbText: false, hist: { items: [], offset: 0 } };
+
+  /* ---------- tiện ích ---------- */
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'cls') e.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  /*
+   * Hai cách chạy:
+   *  - Trong Apps Script (doGet): gọi server qua google.script.run.
+   *  - Trang riêng (GitHub Pages, window.KK_STATIC): gọi doPost của web app bằng fetch. Mã deploy lấy từ link
+   *    "#api=<mã>" rồi nhớ trên máy, để repo công khai không chứa link ghi được vào dữ liệu.
+   */
+  var LS_API = 'kk.api.v1';
+  var API_ID = null;
+  if (window.KK_STATIC) {
+    var hm = (location.hash || '').match(/api=([A-Za-z0-9_-]{20,120})/);
+    if (hm) {
+      try { localStorage.setItem(LS_API, hm[1]); } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    try { API_ID = hm ? hm[1] : localStorage.getItem(LS_API); } catch (e) { API_ID = hm ? hm[1] : null; }
+  }
+  function apiFetch(fn, args) {
+    if (!API_ID) return Promise.reject(new Error('Link chưa có mã kết nối. Mở lại đúng link quản lý đã gửi.'));
+    var url = window.KK_API_BASE || ('https://script.google.com/macros/s/' + API_ID + '/exec');
+    return fetch(url, {
+      method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('NetworkError: HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || 'Có lỗi ở máy chủ.');
+      return j.result;
+    });
+  }
+  function call(fn) {
+    var args = [].slice.call(arguments, 1);
+    if (window.KK_STATIC) return apiFetch(fn, args);
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      r[fn].apply(r, args);
+    });
+  }
+  function errText(e) {
+    var m = e && e.message ? e.message : String(e || '');
+    if (/NetworkError|HTTP 0|Failed to fetch|timeout/i.test(m)) return 'Mất kết nối. Dữ liệu vẫn còn trên form, bấm lại khi có mạng.';
+    return m.replace(/^(Exception|Error):\s*/, '') || 'Có lỗi, thử lại.';
+  }
+  function newId() {
+    if (window.crypto && crypto.getRandomValues) {
+      var a = new Uint8Array(16); crypto.getRandomValues(a);
+      return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    return Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+  function boLabel() { return S.bo ? 'Nhóm ' + S.bo.nhom + ' · ' + S.bo.role + ' · ' + S.bo.user : ''; }
+  function save(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function msg(node, kind, text) { clear(node); if (text) node.appendChild(el('div', { cls: 'msg ' + kind, text: text })); }
+
+  /* ---------- hộp thoại ---------- */
+  function modal(title, body, buttons) {
+    return new Promise(function (resolve) {
+      var root = $('modalRoot');
+      var prevFocus = document.activeElement;
+      function close(v) { clear(root); if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch (e) {} resolve(v); }
+      var acts = el('div', { cls: 'actions' }, buttons.map(function (b) {
+        return el('button', { cls: 'btn ' + (b.cls || ''), type: 'button', text: b.text, onclick: function () {
+          if (b.check && !b.check()) return; close(b.value);
+        } });
+      }));
+      var dlg = el('div', { cls: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        [el('h2', { text: title }), body, acts]);
+      var ov = el('div', { cls: 'overlay', onclick: function (ev) { if (ev.target === ov) close(null); } }, [dlg]);
+      clear(root); root.appendChild(ov);
+      var first = dlg.querySelector('input,select') || acts.lastChild;
+      setTimeout(function () { first.focus(); }, 30);
+    });
+  }
+  function confirmBox(title, text, okText, danger) {
+    return modal(title, el('p', { text: text }), [
+      { text: 'Hủy', value: false },
+      { text: okText || 'Đồng ý', value: true, cls: danger ? 'btn-danger' : 'btn-primary' }
+    ]);
+  }
+  function alertBox(title, text) { return modal(title, el('p', { text: text }), [{ text: 'Đóng', value: true, cls: 'btn-primary' }]); }
+
+  /* ---------- dữ liệu ---------- */
+  function applyCatalog(res) {
+    S.cards = res.cards.map(function (a) {
+      return { so: a[0], ten: a[1], dvt: a[2], sap: a[3], qc: a[4], quick: !!a[5], f: foldText(a[1]), sf: foldText(a[3]) };
+    });
+    S.byNo = {};
+    S.cards.forEach(function (c) { S.byNo[c.so] = c; });
+    S.khos = res.khos;
+    S.ov = res.ov || {};
+    S.loaded = true;
+    $('loadMsg').hidden = true;
+    if (S.sel) S.sel = S.byNo[S.sel.so] || null;
+  }
+  function addCardLocal(a) {
+    var c = { so: a[0], ten: a[1], dvt: a[2], sap: a[3], qc: a[4], quick: !!a[5], f: foldText(a[1]), sf: foldText(a[3]) };
+    if (S.byNo[c.so]) S.cards = S.cards.filter(function (x) { return x.so !== c.so; });
+    S.cards.push(c); S.byNo[c.so] = c;
+    return c;
+  }
+  function effQc(c) { return Object.prototype.hasOwnProperty.call(S.ov, String(c.so)) ? S.ov[String(c.so)] : (c.qc || 0); }
+  function findKho(name) {
+    var k = khoKey(name);
+    for (var i = 0; i < S.khos.length; i++) if (khoKey(S.khos[i]) === k) return S.khos[i];
+    return null;
+  }
+
+  /* ---------- điều hướng ---------- */
+  function show(id) {
+    ['s1', 's2', 's3', 'sH'].forEach(function (s) { $(s).hidden = s !== id; });
+    $('bar').hidden = id === 's1';
+    $('who').textContent = boLabel();
+    window.scrollTo(0, 0);
+    updateKp();
+  }
+
+  /* ---------- Màn 1 ---------- */
+  function s1Valid() {
+    var u = normText($('user').value);
+    return $('nhom').value && $('role').value && u.length >= 2 && u.length <= 50;
+  }
+  ['nhom', 'role', 'user'].forEach(function (id) {
+    $(id).addEventListener('input', function () { $('btnGo').disabled = !s1Valid(); });
+    $(id).addEventListener('change', function () { $('btnGo').disabled = !s1Valid(); });
+  });
+  $('user').addEventListener('keydown', function (e) { if (e.key === 'Enter' && s1Valid()) $('btnGo').click(); });
+  $('btnGo').addEventListener('click', function () {
+    if (!s1Valid()) return;
+    var nb = { nhom: Number($('nhom').value), role: $('role').value, user: normText($('user').value) };
+    var changed = !S.bo || S.bo.nhom !== nb.nhom || S.bo.role !== nb.role;
+    S.bo = nb; save(LS_BO, nb);
+    if (changed) {
+      // Đổi bộ số: bỏ số đang gõ dở của bộ số cũ (nhất là quy cách) để không lưu nhầm.
+      S.ov = {}; S.recent = []; S.req = null;
+      $('cardInput').value = ''; $('boxInput').value = ''; $('leInput').value = '';
+      unselect(); renderCardList(); renderCalc(); msg($('saveMsg'), '', '');
+    }
+    goS2();
+    refreshCatalog(true);
+  });
+  $('btnUser').addEventListener('click', function () {
+    if (S.bo) { $('nhom').value = S.bo.nhom; $('role').value = S.bo.role; $('user').value = S.bo.user; }
+    $('btnGo').disabled = !s1Valid();
+    show('s1');
+  });
+
+  /* ---------- Màn 2 ---------- */
+  function goS2() {
+    show('s2');
+    $('khoInput').value = S.kho || '';
+    renderKhos();
+    msg($('s2msg'), '', '');
+  }
+  function renderKhos() {
+    var q = $('khoInput').value;
+    var f = foldText(q);
+    var exact = findKho(q);
+    var list = $('khoList');
+    clear(list);
+    S.khos.filter(function (k) { return !f || foldText(k).indexOf(f) >= 0; }).slice(0, 30).forEach(function (k) {
+      list.appendChild(el('li', null, [el('button', { cls: 'item' + (exact === k ? ' on' : ''), type: 'button', text: k,
+        onclick: function () { $('khoInput').value = k; renderKhos(); } })]));
+    });
+    var add = $('khoAdd');
+    add.hidden = !normText(q) || !!exact;
+    add.textContent = '+ Thêm kho "' + normText(q) + '"';
+    $('khoStart').disabled = !exact;
+    if (!S.loaded && !S.khos.length) msg($('s2msg'), 'info', 'Đang tải danh sách kho…');
+  }
+  $('khoInput').addEventListener('input', renderKhos);
+  $('khoInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('khoStart').disabled) $('khoStart').click(); });
+  $('khoAdd').addEventListener('click', function () {
+    var name = normText($('khoInput').value);
+    if (name.length > 50) { msg($('s2msg'), 'err', 'Tên kho tối đa 50 ký tự.'); return; }
+    var sim = similarKhoNames(name, S.khos, 3);
+    var text = 'Thêm kho mới "' + name + '"?' + (sim.length ? '\n\nKho gần giống đã có: ' + sim.join(', ') +
+      '\nNếu là cùng một kho, bấm Hủy rồi chọn tên đã có.' : '');
+    confirmBox('Thêm kho mới', text, 'Thêm kho').then(function (ok) {
+      if (!ok) return;
+      $('khoAdd').disabled = true;
+      call('apiAddKho', S.bo, name).then(function (r) {
+        S.khos = r.khos;
+        $('khoInput').value = r.name;
+        renderKhos();
+        startKho(r.name);
+      }).catch(function (e) { msg($('s2msg'), 'err', errText(e)); })
+        .then(function () { $('khoAdd').disabled = false; });
+    });
+  });
+  $('khoStart').addEventListener('click', function () {
+    var k = findKho($('khoInput').value);
+    if (k) startKho(k);
+  });
+  function startKho(name) {
+    var same = S.kho === name;
+    S.kho = name; save(LS_KHO, name);
+    if (!same) S.recent = [];
+    goS3();
+    loadRecent();
+  }
+
+  /* ---------- Màn 3 ---------- */
+  function goS3() {
+    show('s3');
+    $('khoName').textContent = S.kho;
+    $('recentTitle').textContent = 'Vừa nhập ở ' + S.kho;
+    $('loadMsg').hidden = S.loaded;
+    renderRecent();
+    renderCalc();
+    setTimeout(function () { $('cardInput').focus(); }, 50);
+  }
+  $('btnKho').addEventListener('click', goS2);
+
+  function search(q) {
+    q = normText(q);
+    if (!q) return [];
+    var f = foldText(q);
+    var toks = f.split(' ');
+    var isNum = /^\d+$/.test(q);
+    var out = [];
+    S.cards.forEach(function (c) {
+      var s = null;
+      if (isNum && c.so === Number(q)) s = 0;
+      else if (isNum && String(c.so).indexOf(q) === 0) s = 1;
+      else if (c.sf && c.sf.indexOf(f) >= 0) s = 2;
+      else if (toks.every(function (t) { return c.f.indexOf(t) >= 0; })) s = 3;
+      if (s !== null) out.push({ c: c, s: s });
+    });
+    out.sort(function (a, b) { return a.s - b.s || a.c.so - b.c.so; });
+    return out.slice(0, 8).map(function (x) { return x.c; });
+  }
+  function renderCardList() {
+    var q = $('cardInput').value;
+    var list = $('cardList');
+    clear(list);
+    var showAdd = !!normText(q) && S.loaded;
+    if (!S.sel) {
+      search(q).forEach(function (c) {
+        list.appendChild(el('li', null, [el('button', { cls: 'item', type: 'button', onclick: function () { selectCard(c, true); } }, [
+          el('b', { text: String(c.so) }), ' · ' + c.ten,
+          el('small', { text: (c.sap ? c.sap + ' · ' : '') + c.dvt + (effQc(c) ? ' · ' + effQc(c) + '/thùng' : ' · chưa có quy cách') })
+        ])]));
+      });
+    } else showAdd = false;
+    $('btnAddCard').hidden = !showAdd;
+  }
+  function selectCard(c, setInput) {
+    S.sel = c;
+    S.req = null;
+    if (setInput) $('cardInput').value = String(c.so);
+    clear($('cardList'));
+    $('btnAddCard').hidden = true;
+    msg($('saveMsg'), '', '');
+    var info = $('cardInfo');
+    clear(info);
+    info.appendChild(el('b', { text: String(c.so) }));
+    info.appendChild(document.createTextNode(' · ' + (c.sap ? c.sap + ' · ' : '') + c.ten));
+    if (c.quick) {
+      info.appendChild(el('div', { cls: 'muted' }, ['Thêm khi kiểm kê ',
+        el('button', { cls: 'link', type: 'button', text: 'Sửa thẻ', onclick: function () { cardDialog(c); } })]));
+    }
+    info.hidden = false;
+    var q = effQc(c);
+    $('qcInput').value = q ? String(q) : '';
+    $('qcUnit').textContent = c.dvt + '/thùng';
+    $('qcSave').hidden = true;
+    $('qcHint').textContent = '';
+    renderCalc();
+    if (setInput) $('boxInput').focus();
+  }
+  function unselect() {
+    S.sel = null;
+    $('cardInfo').hidden = true;
+    $('qcInput').value = '';
+    $('qcUnit').textContent = '/thùng';
+    $('qcSave').hidden = true;
+    $('qcHint').textContent = '';
+  }
+  function clearQr() { S.qr = null; clear($('qrNote')); }
+  $('cardInput').addEventListener('input', function () {
+    S.req = null;
+    clearQr(); // gõ thẻ bằng tay: lần nhập này không còn gắn với pallet vừa quét
+    msg($('saveMsg'), '', '');
+    var q = normText(this.value);
+    unselect();
+    if (/^\d+$/.test(q) && S.byNo[Number(q)]) selectCard(S.byNo[Number(q)], false);
+    renderCardList();
+    renderCalc();
+  });
+  $('cardInput').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (S.sel) { $('boxInput').focus(); return; }
+    var r = search(this.value);
+    if (r.length) selectCard(r[0], true);
+  });
+  /* Nút ABC: tạm dùng bàn phím chữ của điện thoại để tìm thẻ theo tên / mã SAP; bấm lại (123) để về bàn phím số. */
+  $('kbToggle').addEventListener('click', function () {
+    S.kbText = !S.kbText;
+    $('cardInput').setAttribute('inputmode', S.kbText ? 'text' : 'none');
+    this.textContent = S.kbText ? '123' : 'ABC';
+    $('cardInput').blur();
+    S.kf = 'cardInput';
+    updateKp();
+    setTimeout(function () { $('cardInput').focus(); }, 30);
+  });
+
+  function qcValue() { return parseNonNegInt($('qcInput').value, true); }
+  $('qcInput').addEventListener('input', function () {
+    S.req = null;
+    var v = qcValue();
+    $('qcSave').hidden = !S.sel || !v.ok || v.value === effQc(S.sel);
+    $('qcHint').textContent = v.ok ? '' : v.error;
+    $('qcHint').className = 'hint' + (v.ok ? '' : ' err');
+    renderCalc();
+  });
+  function qcConfirmText(so, qc) {
+    return 'Quy cách mới (' + qc + ') sẽ áp dụng cho mọi lần nhập thẻ ' + so + ' của Nhóm ' + S.bo.nhom + ' · ' + S.bo.role +
+      ', kể cả các lần đã nhập.';
+  }
+  $('qcSave').addEventListener('click', function () {
+    var c = S.sel, v = qcValue();
+    if (!c || !v.ok) return;
+    confirmBox('Sửa quy cách', qcConfirmText(c.so, v.value), 'Lưu quy cách').then(function (ok) {
+      if (!ok) return;
+      $('qcSave').disabled = true;
+      call('apiSetQc', S.bo, c.so, v.value).then(function (r) {
+        S.ov[String(r.so)] = r.qc;
+        $('qcSave').hidden = true;
+        msg($('saveMsg'), 'ok', 'Đã lưu quy cách thẻ ' + r.so + ': ' + r.qc + ' ' + c.dvt + '/thùng');
+        renderCalc();
+        loadRecent();
+      }).catch(function (e) { msg($('saveMsg'), 'err', errText(e)); })
+        .then(function () { $('qcSave').disabled = false; });
+    });
+  });
+
+  /* ---------- bàn phím số riêng ---------- */
+  var KPF = ['cardInput', 'qcInput', 'boxInput', 'leInput'];
+  S.kf = 'cardInput';
+  function updateKp() {
+    var vis = !$('s3').hidden && !(S.kbText && S.kf === 'cardInput');
+    $('kp').hidden = !vis;
+    document.body.classList.toggle('has-kp', vis);
+    KPF.forEach(function (id) { $(id).classList.toggle('kp-on', vis && id === S.kf); });
+    document.querySelectorAll('#kp button').forEach(function (b) {
+      var k = b.getAttribute('data-k');
+      b.disabled = S.busy || ('*+-'.indexOf(k) >= 0 && S.kf !== 'boxInput');
+    });
+    $('kpNext').textContent = S.kf === 'leInput' ? 'Lưu' : 'Tiếp →';
+  }
+  function focusField(id) {
+    S.kf = id;
+    var i = $(id);
+    i.focus({ preventScroll: true });
+    i.scrollIntoView({ block: 'center', behavior: 'auto' });
+    updateKp();
+  }
+  KPF.forEach(function (id) {
+    $(id).addEventListener('focus', function () { S.kf = id; updateKp(); });
+  });
+  function kpNext() {
+    if (S.kf === 'cardInput') {
+      if (S.sel) { focusField('boxInput'); return; }
+      var r = search($('cardInput').value);
+      if (r.length) selectCard(r[0], true);
+    } else if (S.kf === 'qcInput') focusField('boxInput');
+    else if (S.kf === 'boxInput') focusField('leInput');
+    else doSave();
+  }
+  function kpPress(k) {
+    if (S.busy) return;
+    if (k === 'next') { kpNext(); return; }
+    var i = $(S.kf);
+    if (k === 'back') i.value = i.value.slice(0, -1);
+    else {
+      if ('*+-'.indexOf(k) >= 0 && S.kf !== 'boxInput') return;
+      if (i.value.length >= (i.maxLength > 0 ? i.maxLength : 100)) return;
+      i.value += k;
+    }
+    if (document.activeElement !== i) i.focus({ preventScroll: true });
+    i.dispatchEvent(new Event('input'));
+  }
+  var holdTimer = null;
+  document.querySelectorAll('#kp button').forEach(function (b) {
+    var k = b.getAttribute('data-k');
+    // pointerdown: phản hồi ngay và không làm ô nhập mất focus.
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (b.disabled) return;
+      kpPress(k);
+      if (k === 'back') {
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(function () { // giữ ⌫ để xóa hết ô
+          var i = $(S.kf);
+          if (i.value && !S.busy) { i.value = ''; i.dispatchEvent(new Event('input')); }
+        }, 600);
+      }
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      b.addEventListener(ev, function () { clearTimeout(holdTimer); });
+    });
+    b.addEventListener('click', function (e) { if (e.detail === 0) kpPress(k); }); // bấm bằng bàn phím máy tính
+  });
+
+  $('boxInput').addEventListener('input', function () { S.req = null; renderCalc(); });
+  $('boxInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('leInput').focus(); } });
+  $('leInput').addEventListener('input', function () { S.req = null; renderCalc(); });
+  $('leInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+
+  /** Tính ngay khi gõ. Trả {ok, boxes, le, qc, qty} hoặc {ok:false}. */
+  function renderCalc() {
+    var b = parseBoxExpr($('boxInput').value);
+    var l = parseNonNegInt($('leInput').value, true);
+    var q = qcValue();
+    $('boxHint').textContent = b.ok ? ($('boxInput').value.trim() ? '= ' + fmt(b.value) + ' thùng' : '') : b.error;
+    $('boxHint').className = 'hint' + (b.ok ? '' : ' err');
+    $('boxInput').classList.toggle('bad', !b.ok);
+    $('leHint').textContent = l.ok ? '' : l.error;
+    $('leHint').className = 'hint' + (l.ok ? '' : ' err');
+    $('leInput').classList.toggle('bad', !l.ok);
+    var calc = $('calc');
+    calc.style.color = '';
+    if (!S.sel || !b.ok || !l.ok || !q.ok) { calc.textContent = ''; return { ok: false }; }
+    if (b.value > 0 && q.value === 0) {
+      calc.textContent = 'Cần điền quy cách';
+      calc.style.color = 'var(--danger)';
+      return { ok: false };
+    }
+    var qty = entryQty(b.value, q.value, l.value);
+    calc.textContent = '→ ' + fmt(b.value) + ' × ' + fmt(q.value) + ' + ' + fmt(l.value) + ' = ' + fmt(qty) + ' ' + S.sel.dvt;
+    return { ok: true, boxes: b.value, le: l.value, qc: q.value, qty: qty };
+  }
+
+  function setBusy(on) {
+    S.busy = on;
+    ['cardInput', 'qcInput', 'boxInput', 'leInput', 'kbToggle', 'btnSave', 'qcSave', 'btnKho', 'btnUser'].forEach(function (id) {
+      $(id).disabled = on;
+    });
+    $('btnSave').textContent = on ? 'Đang lưu…' : 'Lưu';
+    updateKp();
+  }
+
+  $('btnSave').addEventListener('click', doSave);
+  function doSave() {
+    if (S.busy) return;
+    var c = S.sel;
+    if (!c) { msg($('saveMsg'), 'err', 'Chưa chọn thẻ kho.'); $('cardInput').focus(); return; }
+    var r = renderCalc();
+    if (!r.ok) {
+      var why = !parseBoxExpr($('boxInput').value).ok ? 'Số thùng chưa đúng.' :
+        !parseNonNegInt($('leInput').value, true).ok ? 'Số lẻ chưa đúng.' :
+        !qcValue().ok ? 'Quy cách chưa đúng.' : 'Thẻ chưa có quy cách: điền quy cách trước khi nhập số thùng.';
+      msg($('saveMsg'), 'err', why);
+      return;
+    }
+    if (r.boxes === 0 && r.le === 0) { msg($('saveMsg'), 'err', 'Số thùng và số lẻ đều bằng 0.'); return; }
+    var qcChanged = r.qc !== effQc(c);
+    setBusy(true); // khóa ngay lúc bấm: bấm đôi không gửi hai lần
+    var go = qcChanged ? confirmBox('Sửa quy cách', qcConfirmText(c.so, r.qc), 'Lưu') : Promise.resolve(true);
+    go.then(function (ok) {
+      if (!ok) { setBusy(false); return; }
+      if (!S.req) S.req = newId();
+      msg($('saveMsg'), '', '');
+      call('apiSave', S.bo, { reqId: S.req, kho: S.kho, so: c.so, expr: $('boxInput').value, le: $('leInput').value,
+        qc: qcChanged ? r.qc : null, qr: S.qr || '' })
+        .then(function (res) {
+          S.req = null;
+          clearQr();
+          S.ov = res.ov || S.ov;
+          S.recent = res.recent || [];
+          setBusy(false);
+          $('cardInput').value = ''; $('boxInput').value = ''; $('leInput').value = '';
+          unselect(); renderCardList(); renderCalc(); renderRecent();
+          var e = res.entry;
+          msg($('saveMsg'), 'ok', 'Đã lưu: thẻ ' + e.so + ' · ' + fmt(e.qty) + ' ' + e.dvt);
+          $('cardInput').focus();
+        })
+        .catch(function (e) { setBusy(false); msg($('saveMsg'), 'err', errText(e)); });
+    });
+  }
+
+  function entryRow(e, withUser) {
+    var t1 = e.so + ' · ' + fmt(e.qty) + ' ' + e.dvt + ' · ' + e.at;
+    var detail = (withUser ? e.atFull + ' · ' + e.user + ' · ' + e.kho + '\n' : '') +
+      e.ten + '\n' + e.expr + ' → ' + fmt(e.boxes) + ' thùng × ' + fmt(e.qc) + ' + lẻ ' + fmt(e.le) +
+      (e.qr ? '\nQR ' + e.qr : '');
+    var t2 = el('div', { cls: 't2' });
+    detail.split('\n').forEach(function (line, i) { if (i) t2.appendChild(el('br')); t2.appendChild(document.createTextNode(line)); });
+    return el('li', null, [
+      el('div', { cls: 'grow' }, [el('div', { cls: 't1', text: withUser ? e.so + ' · ' + fmt(e.qty) + ' ' + e.dvt : t1 }), t2]),
+      el('button', { cls: 'btn btn-sm', type: 'button', text: 'Sửa', onclick: function () { editDialog(e); } })
+    ]);
+  }
+  function renderRecent() {
+    var list = $('recentList');
+    clear(list);
+    if (!S.recent.length) { list.appendChild(el('li', { cls: 'muted', text: 'Chưa có lần nhập nào ở kho này.' })); return; }
+    S.recent.forEach(function (e) { list.appendChild(entryRow(e, false)); });
+  }
+  function loadRecent() {
+    if (!S.bo || !S.kho) return;
+    var kho = S.kho;
+    call('apiRecent', S.bo, kho).then(function (r) { if (S.kho === kho) { S.recent = r; renderRecent(); } }).catch(function () {});
+  }
+
+  /* ---------- Sửa / xóa lần nhập ---------- */
+  function editDialog(e) {
+    var kSel = el('select', { id: 'eKho' }, S.khos.map(function (k) {
+      var o = el('option', { text: k }); o.value = k; if (khoKey(k) === khoKey(e.kho)) o.selected = true; return o;
+    }));
+    var soIn = el('input', { id: 'eSo', inputmode: 'numeric', value: String(e.so) });
+    var soHint = el('div', { cls: 'hint' });
+    var exIn = el('input', { id: 'eExpr', inputmode: 'tel', maxlength: '100', value: e.expr });
+    var exHint = el('div', { cls: 'hint' });
+    var leIn = el('input', { id: 'eLe', inputmode: 'numeric', value: String(e.le) });
+    var result = el('div', { cls: 'calc' });
+    function upd() {
+      var c = S.byNo[parsePosInt(soIn.value)];
+      soHint.textContent = c ? c.ten : 'Không có thẻ này';
+      soHint.className = 'hint' + (c ? '' : ' err');
+      var b = parseBoxExpr(exIn.value), l = parseNonNegInt(leIn.value, true);
+      exHint.textContent = b.ok ? '= ' + fmt(b.value) + ' thùng' : b.error;
+      exHint.className = 'hint' + (b.ok ? '' : ' err');
+      result.textContent = c && b.ok && l.ok ? '→ ' + fmt(entryQty(b.value, effQc(c), l.value)) + ' ' + c.dvt : '';
+      return !!c && b.ok && l.ok && (b.value > 0 || l.value > 0);
+    }
+    [soIn, exIn, leIn].forEach(function (i) { i.addEventListener('input', upd); });
+    upd();
+    var body = el('div', null, [
+      el('div', { cls: 'field' }, [el('label', { 'for': 'eKho', text: 'Kho' }), kSel]),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'eSo', text: 'Thẻ kho' }), soIn, soHint]),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'eExpr', text: 'Số thùng' }), exIn, exHint]),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'eLe', text: 'Số lẻ' }), leIn]),
+      result
+    ]);
+    modal('Sửa lần nhập lúc ' + e.atFull, body, [
+      { text: 'Xóa', value: 'del', cls: 'btn-danger' },
+      { text: 'Hủy', value: null },
+      { text: 'Lưu', value: 'save', cls: 'btn-primary', check: upd }
+    ]).then(function (act) {
+      if (act === 'save') {
+        var p = { kho: kSel.value, so: soIn.value, expr: exIn.value, le: leIn.value };
+        confirmBox('Lưu thay đổi', 'Lưu thay đổi cho lần nhập thẻ ' + e.so + ' lúc ' + e.atFull + '?', 'Lưu').then(function (ok) {
+          if (!ok) return;
+          call('apiUpdateEntry', S.bo, e.id, p).then(function () { afterChange('Đã sửa lần nhập.'); })
+            .catch(function (err) { alertBox('Chưa sửa được', errText(err)); });
+        });
+      } else if (act === 'del') {
+        confirmBox('Xóa lần nhập', 'Xóa lần nhập thẻ ' + e.so + ' · ' + fmt(e.qty) + ' ' + e.dvt + ' lúc ' + e.atFull + '?', 'Xóa', true)
+          .then(function (ok) {
+            if (!ok) return;
+            call('apiDeleteEntry', S.bo, e.id).then(function () { afterChange('Đã xóa lần nhập.'); })
+              .catch(function (err) { alertBox('Chưa xóa được', errText(err)); });
+          });
+      }
+    });
+  }
+  function afterChange(text) {
+    loadRecent();
+    if (!$('sH').hidden) loadHistory(true);
+    else msg($('saveMsg'), 'ok', text);
+  }
+
+  /* ---------- Thêm nhanh / sửa thẻ ---------- */
+  /** Thêm nhanh (card = null) hoặc sửa thẻ thêm nhanh. pre: giá trị điền sẵn (từ mã QR); onDone(card) sau khi lưu. */
+  function cardDialog(card, pre, onDone) {
+    var q = normText($('cardInput').value);
+    pre = pre || {};
+    var dvts = {};
+    S.cards.forEach(function (c) { if (c.dvt) dvts[c.dvt] = true; });
+    var ten = el('input', { id: 'cTen', maxlength: '200', value: card ? card.ten : (pre.ten || (/^\d+$/.test(q) ? '' : q)) });
+    var dvt = el('input', { id: 'cDvt', maxlength: '20', list: 'dvtList', value: card ? card.dvt : '' });
+    var dl = el('datalist', { id: 'dvtList' }, Object.keys(dvts).map(function (d) { var o = el('option'); o.value = d; return o; }));
+    var qcPre = card ? card.qc : pre.qc;
+    var qc = el('input', { id: 'cQc', inputmode: 'numeric', value: qcPre ? String(qcPre) : '' });
+    var sap = el('input', { id: 'cSap', maxlength: '40', value: card ? card.sap : (pre.sap || '') });
+    var err = el('div', { cls: 'hint err' });
+    function ok() {
+      var t = normText(ten.value), d = normText(dvt.value), qv = parseNonNegInt(qc.value, true);
+      err.textContent = t.length < 2 ? 'Nhập tên hàng.' : !d ? 'Nhập ĐVT.' : !qv.ok ? 'Quy cách: ' + qv.error : '';
+      return !err.textContent;
+    }
+    var body = el('div', null, [
+      card ? null : el('p', { cls: 'muted', text: (pre.ten ? 'Sản phẩm trên mã QR chưa có trong danh mục thẻ kho. ' : '') +
+        'Số thẻ được cấp tự động. Thẻ được ghi là "Thêm khi kiểm kê".' }),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'cTen', text: 'Tên hàng' }), ten]),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'cDvt', text: 'ĐVT' }), dvt, dl]),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'cQc', text: 'Quy cách (đơn vị / thùng)' }), qc]),
+      el('div', { cls: 'field' }, [el('label', { 'for': 'cSap', text: 'Mã SAP (không bắt buộc)' }), sap]),
+      err
+    ]);
+    var reqId = newId();
+    function submit() {
+      var p = { reqId: reqId, ten: ten.value, dvt: dvt.value, qc: qc.value, sap: sap.value };
+      var pr = card ? call('apiUpdateQuickCard', S.bo, card.so, p) : call('apiAddCard', S.bo, p);
+      return pr.then(function (r) {
+        var c = addCardLocal(r.card);
+        selectCard(c, true);
+        msg($('saveMsg'), 'ok', (card ? 'Đã sửa thẻ ' : 'Đã thêm thẻ ') + c.so + ' · ' + c.ten);
+        if (onDone) onDone(c);
+      }).catch(function (e) {
+        return alertBox(card ? 'Chưa sửa được thẻ' : 'Chưa thêm được thẻ', errText(e) + '\nBấm lại để thử lần nữa.');
+      });
+    }
+    modal(card ? 'Sửa thẻ ' + card.so : 'Thêm nhanh thẻ kho', body, [
+      { text: 'Hủy', value: false },
+      { text: card ? 'Lưu' : 'Thêm thẻ', value: true, cls: 'btn-primary', check: ok }
+    ]).then(function (go) { if (go) submit(); });
+  }
+  $('btnAddCard').addEventListener('click', function () { cardDialog(null); });
+
+  /* ---------- Quét mã QR pallet bằng camera (chỉ ở trang riêng; Apps Script không cấp quyền camera) ---------- */
+  var JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var scan = { stream: null, timer: null, detector: null, torch: false };
+  var scanCanvas = document.createElement('canvas');
+  var scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+  $('btnScan').hidden = !(window.KK_STATIC && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+  function loadJsQr() {
+    if (window.jsQR) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = JSQR_URL;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Không tải được bộ đọc mã QR. Kiểm tra mạng rồi thử lại.')); };
+      document.head.appendChild(s);
+    });
+  }
+  /** Trình duyệt có sẵn bộ đọc QR (Chrome Android) thì dùng, không thì tải jsQR (iPhone). */
+  function getDetector() {
+    if (!('BarcodeDetector' in window)) return Promise.resolve(null);
+    return BarcodeDetector.getSupportedFormats().then(function (f) {
+      return f.indexOf('qr_code') >= 0 ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    }).catch(function () { return null; });
+  }
+  function openScanner() {
+    if (S.busy || scan.stream) return;
+    var video = $('scanVideo');
+    $('scanMsg').textContent = 'Đang mở camera…';
+    $('scanTorch').hidden = true;
+    $('scanner').hidden = false;
+    getDetector().then(function (d) {
+      scan.detector = d;
+      return d ? null : loadJsQr();
+    }).then(function () {
+      return navigator.mediaDevices.getUserMedia({
+        audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+    }).then(function (stream) {
+      if ($('scanner').hidden) { stream.getTracks().forEach(function (t) { t.stop(); }); return; } // đã bấm Đóng
+      scan.stream = stream;
+      video.srcObject = stream;
+      return video.play().then(function () {
+        $('scanMsg').textContent = 'Đưa mã QR pallet vào khung';
+        var track = stream.getVideoTracks()[0];
+        var caps = track && track.getCapabilities ? track.getCapabilities() : {};
+        scan.torch = false;
+        $('scanTorch').textContent = 'Bật đèn';
+        $('scanTorch').hidden = !caps.torch;
+        scanTick();
+      });
+    }).catch(function (e) {
+      closeScanner();
+      var m = e && e.name === 'NotAllowedError'
+        ? 'Chưa cho phép dùng camera. Bấm biểu tượng bên trái thanh địa chỉ, cho phép Camera, rồi bấm QR lại.'
+        : e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'Không tìm thấy camera trên máy.' : errText(e);
+      msg($('saveMsg'), 'err', m);
+    });
+  }
+  function scanTick() {
+    if (!scan.stream) return;
+    var video = $('scanVideo');
+    function next(code) {
+      if (!scan.stream) return;
+      if (code) onScanned(code); else scan.timer = setTimeout(scanTick, 120);
+    }
+    if (video.readyState < 2 || !video.videoWidth) { scan.timer = setTimeout(scanTick, 120); return; }
+    if (scan.detector) {
+      scan.detector.detect(video).then(function (r) { next(r && r[0] && r[0].rawValue); }).catch(function () { next(null); });
+      return;
+    }
+    // jsQR: chỉ đọc phần giữa khung hình (nơi có khung ngắm), thu nhỏ cho nhanh.
+    var w = video.videoWidth, h = video.videoHeight, side = Math.min(w, h) * 0.85;
+    var size = Math.min(640, Math.round(side));
+    scanCanvas.width = size; scanCanvas.height = size;
+    scanCtx.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, size, size);
+    var img = scanCtx.getImageData(0, 0, size, size);
+    var r = window.jsQR(img.data, size, size, { inversionAttempts: 'dontInvert' });
+    next(r && r.data);
+  }
+  function closeScanner() {
+    clearTimeout(scan.timer);
+    if (scan.stream) scan.stream.getTracks().forEach(function (t) { t.stop(); });
+    scan.stream = null;
+    $('scanVideo').srcObject = null;
+    $('scanner').hidden = true;
+  }
+  function onScanned(code) {
+    if (navigator.vibrate) navigator.vibrate(80);
+    closeScanner();
+    handleQr(normText(code));
+  }
+  $('btnScan').addEventListener('click', openScanner);
+  $('scanClose').addEventListener('click', closeScanner);
+  $('scanTorch').addEventListener('click', function () {
+    var t = scan.stream && scan.stream.getVideoTracks()[0];
+    if (!t) return;
+    scan.torch = !scan.torch;
+    t.applyConstraints({ advanced: [{ torch: scan.torch }] }).catch(function () {});
+    this.textContent = scan.torch ? 'Tắt đèn' : 'Bật đèn';
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && scan.stream) closeScanner(); });
+
+  function qrNote(kind, text) { $('qrNote').appendChild(el('div', { cls: 'msg ' + kind, text: text })); }
+  /**
+   * Tra mã QR rồi điền sẵn: thẻ kho (ánh xạ qua mã sản phẩm), số thùng theo danh sách pallet,
+   * quy cách luôn theo thẻ (thẻ chưa có quy cách thì lấy quy cách pallet). Người đếm vẫn sửa được trước khi Lưu.
+   */
+  function handleQr(code) {
+    if (!code) return;
+    clearQr();
+    msg($('saveMsg'), 'info', 'Đang tra mã ' + code + '…');
+    call('apiQr', S.bo, code).then(function (r) {
+      msg($('saveMsg'), '', '');
+      if (!r.rows.length) {
+        msg($('saveMsg'), 'err', 'Mã ' + code + ' không có trong danh sách pallet. Nhập số thẻ bằng tay.');
+        return;
+      }
+      var row = r.rows[0];
+      var cands = matchCardsBySap(row.sap, S.cards);
+      function fill(card) {
+        selectCard(card, true);
+        S.qr = r.code;
+        $('boxInput').value = row.boxes ? String(row.boxes) : '';
+        $('leInput').value = '';
+        var cq = effQc(card);
+        if (!cq && row.qc) { $('qcInput').value = String(row.qc); $('qcInput').dispatchEvent(new Event('input')); }
+        renderCalc();
+        clear($('qrNote'));
+        qrNote('info', 'Pallet ' + r.code + ': ' + fmt(row.boxes) + ' thùng' + (row.qc ? ' × ' + fmt(row.qc) : '') +
+          '. Kiểm tra, sửa nếu cần, rồi bấm Lưu.');
+        if (cq && row.qc && row.qc !== cq) {
+          qrNote('warn', 'Quy cách trên pallet là ' + row.qc + ', khác quy cách thẻ (' + cq + '). Đang tính theo quy cách thẻ.');
+        }
+        if (cands.length > 1) {
+          qrNote('warn', 'Mã sản phẩm ' + row.sap + ' khớp nhiều thẻ: ' + cands.map(function (c) { return c.so; }).join(', ') +
+            '. Đang chọn thẻ ' + card.so + ', đổi nếu sai.');
+        }
+        var differ = r.rows.some(function (x) { return x.sap !== row.sap || x.boxes !== row.boxes || x.qc !== row.qc; });
+        if (differ) {
+          qrNote('warn', 'Mã QR này có ' + r.rows.length + ' dòng khác nhau trong danh sách pallet (' +
+            r.rows.map(function (x) { return x.boxes + ' thùng'; }).join(', ') + '). Đếm lại số thùng.');
+        }
+        if (r.prev.length) {
+          var p = r.prev[0];
+          qrNote('warn', 'Pallet này đã nhập ' + r.prev.length + ' lần trong bộ số của bạn (gần nhất ' + p.at + ' ở ' + p.kho +
+            ', ' + fmt(p.qty) + ' ' + p.dvt + '). Lưu nữa sẽ cộng thêm.');
+        }
+        focusField('leInput'); // phím lớn của bàn phím thành "Lưu"
+      }
+      if (cands.length) fill(cands[0]);
+      else cardDialog(null, { ten: row.ten, sap: row.sap, qc: row.qc }, fill);
+    }).catch(function (e) { msg($('saveMsg'), 'err', errText(e)); });
+  }
+
+  /* ---------- Lịch sử ---------- */
+  $('btnHist').addEventListener('click', function () {
+    var sel = $('hKho');
+    clear(sel);
+    var all = el('option', { text: 'Tất cả kho' }); all.value = ''; sel.appendChild(all);
+    S.khos.forEach(function (k) { var o = el('option', { text: k }); o.value = k; sel.appendChild(o); });
+    sel.value = S.kho || '';
+    $('hSo').value = '';
+    show('sH');
+    loadHistory(true);
+  });
+  $('btnBack').addEventListener('click', goS3);
+  $('hKho').addEventListener('change', function () { loadHistory(true); });
+  var hTimer = null;
+  $('hSo').addEventListener('input', function () { clearTimeout(hTimer); hTimer = setTimeout(function () { loadHistory(true); }, 400); });
+  $('hMore').addEventListener('click', function () { loadHistory(false); });
+  var hSeq = 0;
+  function loadHistory(reset) {
+    var seq = ++hSeq;
+    if (reset) { S.hist = { items: [], offset: 0 }; clear($('hList')); $('hCount').textContent = 'Đang tải…'; }
+    $('hMore').disabled = true;
+    call('apiHistory', S.bo, { kho: $('hKho').value, so: $('hSo').value }, S.hist.offset, 50).then(function (r) {
+      if (seq !== hSeq) return;
+      S.hist.offset += r.items.length;
+      $('hCount').textContent = r.total + ' lần nhập';
+      r.items.forEach(function (e) { $('hList').appendChild(entryRow(e, true)); });
+      $('hMore').hidden = !r.hasMore;
+      $('hMore').disabled = false;
+    }).catch(function (e) { if (seq === hSeq) { $('hCount').textContent = errText(e); $('hMore').disabled = false; } });
+  }
+
+  /* ---------- Xuất biên bản ---------- */
+  $('btnExport').addEventListener('click', function () {
+    var b = $('btnExport');
+    b.disabled = true; b.textContent = 'Đang tạo…';
+    call('apiExport', S.bo).then(function (r) {
+      var body = el('div', null, [el('p', { text: 'Biên bản ' + boLabel().replace(/ · [^·]+$/, '') + ':\n' + r.name })]);
+      var links = el('div', { cls: 'actions col' });
+      if (r.xlsxBase64) {
+        var bin = atob(r.xlsxBase64), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        links.appendChild(el('a', { cls: 'btn btn-primary', href: url, download: r.xlsxName, text: 'Tải file .xlsx' }));
+      }
+      if (r.shared) {
+        links.appendChild(el('a', { cls: 'btn', href: r.url, target: '_blank', rel: 'noopener', text: 'Mở Google Sheet' }));
+        links.appendChild(el('a', { cls: 'btn', href: r.xlsxUrl, target: '_blank', rel: 'noopener', text: 'Tải .xlsx qua Google Drive' }));
+      } else {
+        body.appendChild(el('p', { cls: 'muted', text: 'Google Sheet được lưu trong Drive của người quản lý.' }));
+      }
+      body.appendChild(links);
+      return modal('Đã tạo biên bản', body, [{ text: 'Đóng', value: true }]);
+    }).catch(function (e) { alertBox('Chưa xuất được biên bản', errText(e)); })
+      .then(function () { b.disabled = false; b.textContent = 'Xuất biên bản'; });
+  });
+
+  /* ---------- khởi động, làm mới định kỳ ---------- */
+  function refreshCatalog(showErr) {
+    if (!S.bo) return Promise.resolve();
+    return call('apiCatalog', S.bo).then(function (r) {
+      applyCatalog(r);
+      if (!$('s2').hidden) { msg($('s2msg'), '', ''); renderKhos(); }
+      if (!$('s3').hidden && !S.busy) renderCardList();
+    }).catch(function (e) {
+      if (showErr) { $('loadMsg').hidden = false; $('loadMsg').textContent = 'Chưa tải được danh mục: ' + errText(e); }
+    });
+  }
+  setInterval(function () {
+    if (S.bo && !S.busy && document.visibilityState === 'visible') refreshCatalog(false);
+  }, 180000);
+
+  function boot() {
+    var bo = load(LS_BO);
+    if (bo && [1, 2, 3].indexOf(Number(bo.nhom)) >= 0 && KK_ROLES.indexOf(bo.role) >= 0 && normText(bo.user).length >= 2) {
+      S.bo = { nhom: Number(bo.nhom), role: bo.role, user: normText(bo.user) };
+    }
+    S.kho = load(LS_KHO);
+    if (window.KK_STATIC && !API_ID) {
+      show('s1');
+      $('s1').insertBefore(el('div', { cls: 'msg err', role: 'alert',
+        text: 'Link chưa có mã kết nối nên chưa dùng được. Mở lại đúng link người quản lý đã gửi.' }), $('s1').firstChild);
+      $('btnGo').disabled = true;
+      return;
+    }
+    if (!S.bo) { show('s1'); return; }
+    if (S.kho) goS3(); else goS2();
+    call('apiInit', S.bo, S.kho).then(function (r) {
+      applyCatalog(r);
+      if (S.kho && !r.kho) { S.kho = null; save(LS_KHO, null); goS2(); return; }
+      if (r.kho) {
+        S.kho = r.kho; save(LS_KHO, r.kho); S.recent = r.recent;
+        $('khoName').textContent = S.kho; renderRecent(); renderCardList();
+      } else renderKhos();
+    }).catch(function (e) {
+      $('loadMsg').hidden = false;
+      $('loadMsg').textContent = 'Chưa tải được dữ liệu: ' + errText(e) + ' Tải lại trang để thử lại.';
+      msg($('s2msg'), 'err', 'Chưa tải được dữ liệu: ' + errText(e));
+    });
+  }
+  if (location.hostname === 'localhost') window.KK_TEST = { handleQr: handleQr }; // chỉ để thử ở máy
+  boot();
+})();
+</script>
+</body>
+</html>
